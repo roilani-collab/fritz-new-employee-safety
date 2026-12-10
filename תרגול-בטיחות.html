@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>תרגול בטיחות לעובד החדש בפריץ</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#153c45;--teal:#10686c;--paper:#f7f4eb;--line:#cccfc4}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:14px max(4vw,18px);font-size:16px}
+header strong{font-size:19px}
+a{color:#12575c;text-underline-offset:4px}
+main{max-width:1350px;margin:auto;padding:clamp(20px,5vw,70px) 4vw}
+section{display:grid;grid-template-columns:minmax(280px,0.84fr) minmax(0,1.5fr);align-items:center;gap:clamp(24px,4vw,72px)}
+.rubric{font-size:15px;color:#3b6870;font-weight:700}
+.steps{display:flex;gap:5px;margin-top:8px}.steps span{width:37px;height:4px;border-radius:4px;background:#cfdbd4}.steps .on{background:#207879}
+h1{font-size:clamp(28px,3.1vw,47px);line-height:1.13;margin:16px 0 12px;letter-spacing:-.025em}
+p{font-size:clamp(16px,1.4vw,22px);line-height:1.45;margin:0 0 18px}
+.choices{display:grid;gap:9px}
+button{font:inherit;cursor:pointer}
+.choice,.action{min-height:46px;text-align:right;font-size:clamp(16px,1.22vw,19px);border:1px solid #9aafa9;border-radius:8px;background:#fffdf6;color:var(--ink);padding:11px 14px;line-height:1.28}
+.choice:hover:enabled{background:#e6f1eb;border-color:#257580}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #d77f29;outline-offset:3px}
+.choice[disabled]{cursor:default;color:var(--ink);opacity:1}
+.choice.selected{border-width:2px;padding:10px 13px;font-weight:bold}
+.choice.correct{border-color:#22734c;background:#e3f3e5}
+.choice.incorrect{border-color:#ac5d32;background:#fbe6d9}
+.feedback{border-inline-start:4px solid var(--teal);padding:1px 12px;margin:14px 0;background:transparent}
+.feedback p{margin:3px 0;font-size:17px}
+.feedback strong{font-size:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.action{color:white;background:#185a60;border-color:#185a60;text-align:center;font-weight:700}
+.action.light{background:transparent;color:#184d52}
+.action:hover{filter:brightness(.93)}
+.screen{background:#18373d;border:1px solid #526966;overflow:hidden;border-radius:12px;box-shadow:0 12px 35px #1a363315;line-height:0}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.moments{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.moments button{flex:1 1 auto;background:#fffdf6;border:1px solid #9aafa9;border-radius:6px;color:#24474d;padding:6px 8px;min-height:35px;font:inherit;font-size:15px}
+.moments button[aria-current="step"]{background:#1c5960;border-color:#1c5960;color:white;font-weight:bold}
+.complete{max-width:740px;margin:0 auto}
+[hidden]{display:none!important}
+@media(max-width:680px) and (orientation:portrait){main{padding:18px}section{display:flex;flex-flow:column-reverse;align-items:stretch;gap:16px}.screen{border-radius:8px}h1{font-size:29px}}
+@media(max-height:500px) and (orientation:landscape){header{padding:7px 15px;font-size:14px}header strong{font-size:16px}main{padding:12px 14px}section{grid-template-columns:minmax(260px,.9fr) minmax(0,1.15fr);gap:16px;align-items:start}section .art{align-self:start}.rubric{font-size:13px}.steps{margin-top:4px}h1{font-size:25px;margin:7px 0 5px}p{font-size:15px;line-height:1.3;margin-bottom:8px}.choice,.action{font-size:15px;min-height:40px;padding:7px 9px}.choice.selected{padding:6px 8px}.choices{gap:5px}.feedback{margin:8px 0;padding-inline:8px}.feedback p,.feedback strong{font-size:15px}.actions{gap:6px}.screen{border-radius:6px}}
+@media(max-height:500px) and (orientation:landscape){#exercise.answered #prompt{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<header><strong>בטיחות לעובד החדש בפריץ</strong><a href="fritz-safety-complete.mp4">צפייה בסרטון המלא</a></header>
+<main>
+<section id="exercise">
+ <div>
+  <div class="rubric" id="count"></div><div class="steps" aria-hidden="true"><span></span><span></span></div>
+  <h1 id="title"></h1><p id="prompt"></p><div class="choices" id="choices"></div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite" hidden><strong id="verdict"></strong><p id="reason"></p></div>
+  <div class="actions" id="actions" hidden><button class="action" id="advance"></button><button class="action light" id="replay">צפייה חוזרת בפעולה</button></div>
+ </div>
+ <div class="art"><div class="screen"><video id="shot" playsinline preload="auto" aria-label="קטע מהסרטון"></video></div><div id="moments" class="moments" role="group" aria-label="צפייה בשלבי הפעולה" hidden></div></div>
+</section>
+<div class="complete" id="done" hidden>
+ <h1 tabindex="-1" id="doneTitle">התרגול הושלם</h1>
+ <p>מפסיקים להשתמש בציוד פגום ומדווחים. כדי לקרוא הודעה, יוצאים מנתיב ההליכה ועוצרים במקום בטוח.</p>
+ <button class="action" id="restart">לתרגול חוזר</button>
+</div>
+<noscript>לתרגול נדרש דפדפן עם JavaScript פעיל.</noscript>
+</main>
+<script>
+const questions=[
+ {title:'כבל פגום ליד המדפסת',prompt:'מאיה מבחינה בקרע בכבל. הדף שלה עדיין במדפסת. בחרו כיצד לפעול.',file:'practice-printer.mp4',still:.68,replay:0,
+  answers:['להדפיס עוד דף אחד ואז לדווח','להפסיק את השימוש, להתרחק ולדווח'],correct:1,
+  yes:'מאיה מתרחקת ומדווחת. המדפסת מחכה לבדיקה של אדם מוסמך.',
+  no:'שימוש נוסף בציוד הפגום מסכן את העובדים. מאיה מתרחקת ומדווחת על הקרע בכבל.'},
+ {title:'הודעה במסדרון',prompt:'הטלפון רוטט בזמן שמאיה הולכת לפגישה. בחרו מתי לקרוא את ההודעה.',file:'practice-corridor.mp4',still:1.32,replay:.65,
+  answers:['אחרי שיוצאים מהנתיב ועוצרים במקום בטוח','תוך כדי הליכה, אם המסדרון נראה פנוי'],correct:0,
+  yes:'מאיה יוצאת מהנתיב ועוצרת. היא מחזירה את הטלפון לכיס לפני שהיא חוזרת ללכת.',
+  no:'המבט בטלפון מסיט את תשומת הלב מהדרך. מאיה ממתינה עם הקריאה עד שהיא עומדת במקום בטוח.'}
+];
+const el=id=>document.getElementById(id),video=el('shot');
+let index=0,chosen=null;
+function mark(){
+ const q=questions[index];
+ el('exercise').classList.add('answered');
+ for(const [i,button] of [...el('choices').children].entries()){
+    button.disabled=true;
+    if(i===chosen)button.classList.add('selected',i===q.correct?'correct':'incorrect');
+    if(i===q.correct)button.classList.add('correct');
+ }
+ el('verdict').textContent=chosen===q.correct?'הבחירה נכונה.':'כדאי לבחור אחרת.';
+ el('reason').textContent=chosen===q.correct?q.yes:q.no;
+ el('feedback').hidden=false;el('actions').hidden=false;
+ video.controls=true;
+}
+const moments=[
+ [[0,'הקרע בכבל'],[5,'התרחקות מהמדפסת'],[7.5,'דיווח על התקלה']],
+ [[0,'הטלפון רוטט'],[3.8,'יציאה מהנתיב'],[7.2,'קריאה לאחר עצירה']]
+];
+function showMoments(){
+ const items=moments[index];
+ el('moments').hidden=false;
+ el('moments').replaceChildren(...items.map(([time,label])=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=()=>replay(time);return b;
+ }));
+}
+video.addEventListener('timeupdate',()=>{
+ if(chosen===null)return;
+ const items=moments[index];
+ for(const [i,b] of [...el('moments').children].entries()){
+  if(video.currentTime>=items[i][0]&&(!items[i+1]||video.currentTime<items[i+1][0]))b.setAttribute('aria-current','step');
+  else b.removeAttribute('aria-current');
+ }
+});
+async function replay(time){
+ const selectedCorrectly=chosen===questions[index].correct;
+ video.currentTime=typeof time==='number'?time:selectedCorrectly?moments[index][1][0]:moments[index][0][0];
+ try{await video.play()}catch{video.controls=true}
+}
+function show(){
+ const q=questions[index]; chosen=null;
+ el('moments').hidden=true;
+ el('exercise').classList.remove('answered');
+ el('count').textContent='תרגול '+(index+1)+' מתוך '+questions.length;
+ [...document.querySelectorAll('.steps span')].forEach((s,i)=>s.classList.toggle('on',i<=index));
+ el('title').textContent=q.title;el('prompt').textContent=q.prompt;
+ el('feedback').hidden=el('actions').hidden=true;
+ el('advance').textContent=index===questions.length-1?'סיום התרגול':'לתרגול הבא';
+ video.pause();video.controls=false;video.setAttribute('aria-label',q.title);
+ video.onloadedmetadata=()=>{if(chosen===null)video.currentTime=q.still;};
+ video.src=q.file;video.load();
+ el('choices').replaceChildren(...q.answers.map((text,i)=>{
+   const b=document.createElement('button');b.className='choice';b.textContent=text;
+   b.onclick=()=>{if(chosen!==null)return;chosen=i;mark();showMoments();replay();el('advance').focus({preventScroll:true});};
+   return b;
+ }));
+}
+el('replay').onclick=replay;
+el('advance').onclick=()=>{
+ video.pause();
+ if(index+1<questions.length){index++;show();el('choices').firstElementChild.focus({preventScroll:true})}
+ else{el('exercise').hidden=true;el('done').hidden=false;el('doneTitle').focus();}
+};
+el('restart').onclick=()=>{index=0;el('done').hidden=true;el('exercise').hidden=false;show();el('choices').firstElementChild.focus({preventScroll:true});};
+show();
+</script>
+</html>
