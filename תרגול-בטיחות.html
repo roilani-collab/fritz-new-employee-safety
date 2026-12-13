@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>תרגול בטיחות לעובד החדש בפריץ</title>
 <style>
@@ -62,6 +62,42 @@ video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
 </div>
 <noscript>לתרגול נדרש דפדפן עם JavaScript פעיל.</noscript>
 </main>
+<script data-fritz-landscape="20261213">
+(()=>{
+ const phone=/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent)||
+ (navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+ if(!phone)return;
+ const portrait=matchMedia('(orientation: portrait)'),playing=new Set(),held=new Set();
+ let gate;
+ function track(m){
+  m.addEventListener('play',()=>{playing.add(m);if(portrait.matches){held.add(m);m.pause()}});
+  m.addEventListener('pause',()=>playing.delete(m));
+  m.addEventListener('ended',()=>{held.delete(m);playing.delete(m)});
+ }
+ const NativeAudio=window.Audio;
+ window.Audio=new Proxy(NativeAudio,{construct(target,args){const m=new target(...args);track(m);return m}});
+ function update(){
+  if(portrait.matches){
+   for(const m of new Set([...playing,...document.querySelectorAll('audio,video')]))if(!m.paused){held.add(m);m.pause()}
+   if(!gate.open)gate.showModal();
+  }else{
+   if(gate.open)gate.close();
+   for(const m of held)if(!m.ended)m.play().catch(()=>{});
+   held.clear();
+  }
+ }
+ function init(){
+  gate=document.createElement('dialog');gate.id='fritz-landscape';gate.dir='rtl';
+  gate.style.cssText='position:fixed;inset:0;margin:auto;padding:28px;border:0;border-radius:20px;width:85vw;max-width:390px;height:fit-content;background:#fff;color:#174953;font: bold 21px/1.5 Arial;text-align:center;box-sizing:border-box';
+  gate.innerHTML='<svg width="86" height="56" viewBox="0 0 86 56" style="display:block;margin:0 auto 15px;position:static" fill="none" stroke="#347887" stroke-width="4"><rect x="4" y="5" width="78" height="46" rx="8"/><path d="M72 22v12"/></svg>כדי להמשיך בלומדה, סובבו את הטלפון לרוחב.';
+  gate.addEventListener('cancel',e=>e.preventDefault());
+  document.body.append(gate);
+  document.querySelectorAll('video,audio').forEach(track);
+  portrait.addEventListener('change',update);window.addEventListener('pageshow',update);update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script><style>#fritz-landscape::backdrop{background:#184952f7}#fritz-landscape:not([open]){display:none!important}#fritz-landscape[open]{display:block!important}</style>
 <script>
 const questions=[
  {title:'כבל פגום ליד המדפסת',prompt:'מאיה מבחינה בקרע בכבל. הדף שלה עדיין במדפסת. בחרו כיצד לפעול.',file:'practice-printer.mp4',still:.68,replay:0,
